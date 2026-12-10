@@ -1,0 +1,47 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  gid:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: PyTorch (CPU build)
+        run: pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - name: Install gid and gidx
+        run: |
+          pip install torch_geometric
+          pip install -e ".[dev]"
+          pip install -e gidx
+      - name: Tests
+        run: pytest -q
+
+  gidx:
+    # gidx must work without PyTorch
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install gidx
+        run: pip install -e "gidx[dev,umap]"
+      - name: PyTorch is not installed
+        run: python -c "import importlib.util as u; assert u.find_spec('torch') is None"
+      - name: Tests
+        working-directory: gidx
+        run: pytest -q
