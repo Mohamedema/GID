@@ -149,19 +149,6 @@ a threshold on the STRING score (`configs/tcga_brca.json`). The tumour networks 
 separated, gene symbols). `run_hippie.sh` trains and analyses the model with HIPPIE this way and writes to
 `results/hippie/`.
 
-### Network figures
-
-The tables for Cytoscape come from `gid.cytoscape` (Figure 4c) and `gid.seed_network` (Figure 6a). `gid.cytoscape_draw`
-applies the styles of the figures to a network table in a running Cytoscape session.
-
-```
-python -m gid.cytoscape --data data/depmap --networks runs/depmap/all_omics/tissue_networks.npy \
-    --names runs/depmap/all_omics/tissue_names.txt --table results/Final_Rigorously_Tissue_Specific_Complexes.csv \
-    --complexes "<complex name as in the table>" --out results/cytoscape
-python -m gid.cytoscape_draw --nodes <complex>_nodes.csv --edges <complex>_edges.csv \
-    --targets data/raw/open_targets_leukaemia.tsv
-```
-
 ## Tests
 
 ```
