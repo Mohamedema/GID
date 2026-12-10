@@ -1,19 +1,27 @@
 [build-system]
-requires = ["setuptools>=61"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "gid"
-version = "1.0.0"
+# The name gid is taken on PyPI by another project, so the distribution is gid-omics; the package you import is still gid.
+name = "gid-omics"
+version = "1.1.0"
 description = "Graph inferred deconvolution of sample-specific protein-protein association networks"
 readme = "README.md"
 requires-python = ">=3.10"
-license = { text = "MIT" }
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [
     { name = "Mohamed Emam" },
     { name = "Pedro T. Monteiro" },
     { name = "Emanuel Gonçalves" },
     { name = "Agostinho Antunes" },
+]
+keywords = ["multi-omics", "graph convolutional network", "protein-protein association", "sample-specific networks", "LIONESS"]
+classifiers = [
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Bio-Informatics",
 ]
 dependencies = [
     "numpy",
@@ -33,11 +41,18 @@ dependencies = [
 cytoscape = ["py4cytoscape"]
 dev = ["pytest", "inmoose"]
 
+[project.urls]
+Homepage = "https://github.com/Mohamedema/GID"
+Issues = "https://github.com/Mohamedema/GID/issues"
+
+[project.scripts]
+gid = "gid.cli:main"
+
 [tool.setuptools.packages.find]
-include = ["gid*"]
+include = ["gid", "gid.*"]
 
 [tool.pytest.ini_options]
-pythonpath = ["."]
+pythonpath = [".", "gidx/src"]
 testpaths = ["tests"]
 filterwarnings = [
     "ignore::DeprecationWarning:torch_geometric",
