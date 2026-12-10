@@ -35,8 +35,8 @@ tests also pass with pandas 2.2, NumPy 2.1 and scikit-learn 1.5.
 ## Tutorial
 
 [`notebooks/gid_simulated_tutorial.ipynb`](notebooks/gid_simulated_tutorial.ipynb) runs GID on simulated data of a size you
-choose, from the input tables to the comparison of two groups. It also shows how to use tables of your own and the `gidx`
-package that reads the results (`pip install -e gidx`).
+choose, from the input tables to the comparison of two groups. Set `OWN` in its first cell to your own tables and the same
+notebook runs on them. It uses the `gidx` package that reads the results and draws the figures (`pip install -e gidx`).
 
 ## Data
 
