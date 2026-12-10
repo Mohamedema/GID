@@ -32,6 +32,12 @@ py4cytoscape package is needed only for the network figures.
 The code is tested with Python 3.13, PyTorch 2.15, PyTorch Geometric 2.8, pandas 3.1, NumPy 2.5 and scikit-learn 1.9. The
 tests also pass with pandas 2.2, NumPy 2.1 and scikit-learn 1.5.
 
+## Tutorial
+
+[`notebooks/gid_simulated_tutorial.ipynb`](notebooks/gid_simulated_tutorial.ipynb) runs GID on simulated data of a size you
+choose, from the input tables to the comparison of two groups. It also shows how to use tables of your own and the `gidx`
+package that reads the results (`pip install -e gidx`).
+
 ## Data
 
 The raw files come from Cell Model Passports, Project Score, STRING and the resources listed in
