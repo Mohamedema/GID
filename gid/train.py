@@ -12,7 +12,7 @@ from sklearn.preprocessing import StandardScaler
 from torch.utils.data import DataLoader, Dataset
 from torch_geometric.utils import subgraph
 
-from .data import load_omics
+from .data import DISCRETE, load_omics
 from .graph import build_graph
 from .model import GCNAutoencoder, reconstruction_loss
 
@@ -43,26 +43,30 @@ class GeneDataset(Dataset):
         return self.features[idx], self.mask[idx], idx
 
 
-def scale_layers(values, layers):
-    """Standardise each (layer, gene) series over the samples; the copy number layer is left as called."""
+def scale_layers(values, layers, discrete=DISCRETE):
+    """Standardise each (layer, gene) series over the samples; the discrete (copy number) layer is left as called."""
     out = np.array(values, dtype=np.float64)
     for k, name in enumerate(layers):
-        if name != "cnv":
+        if name not in discrete:
             out[:, k, :] = StandardScaler().fit_transform(out[:, k, :])
     return out
 
 
-def node_features(values, mask, layers):
+def node_features(values, mask, layers, discrete=DISCRETE):
     """(samples, layers, genes) -> (genes, layers * samples), one block of sample columns per layer."""
-    x = scale_layers(values, layers)
+    x = scale_layers(values, layers, discrete)
     n_genes = x.shape[2]
     feats = torch.from_numpy(x).float().permute(2, 1, 0).reshape(n_genes, -1)
     miss = torch.from_numpy(np.asarray(mask)).bool().permute(2, 1, 0).reshape(n_genes, -1)
     return feats, miss
 
 
-def n_continuous_columns(layers, n_samples):
-    return sum(1 for name in layers if name != "cnv") * n_samples
+def n_continuous_columns(layers, n_samples, discrete=DISCRETE):
+    """Columns of the continuous layers, which come first; the loss reads the discrete layers after them."""
+    flags = [name in discrete for name in layers]
+    if any(flags) and not all(flags[flags.index(True):]):
+        raise ValueError(f"the discrete layers must come last, got {list(layers)} with {list(discrete)} discrete")
+    return flags.count(False) * n_samples
 
 
 def fit(features, mask, edge_index, edge_weight, n_continuous, cfg, device="cpu", every=50):
@@ -133,9 +137,9 @@ def main():
     data = load_omics(args.data)
     if args.layers:
         data = data.select_layers(args.layers)
-    feats, miss = node_features(data.values, data.mask, data.layers)
+    feats, miss = node_features(data.values, data.mask, data.layers, data.discrete)
     edge_index, edge_weight = build_graph(data.adj, cfg.graph_threshold)
-    n_cont = n_continuous_columns(data.layers, data.n_samples)
+    n_cont = n_continuous_columns(data.layers, data.n_samples, data.discrete)
     print(f"{data.n_genes} genes, {data.n_samples} samples, layers: {', '.join(data.layers)}; "
           f"{edge_index.shape[1] - data.n_genes} directed edges in the graph")
 

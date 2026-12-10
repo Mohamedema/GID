@@ -46,7 +46,7 @@ def main():
 
     model, cfg, ck = load_model(args.model, device=args.device)
     data = load_omics(args.data).select_layers(ck["layers"])
-    feats, _ = node_features(data.values, data.mask, data.layers)
+    feats, _ = node_features(data.values, data.mask, data.layers, data.discrete)
     edge_index, edge_weight = build_graph(data.adj, cfg.graph_threshold)
     embeddings = pooled_embeddings(model, feats.to(args.device), edge_index.to(args.device),
                                    edge_weight.to(args.device), len(data.layers))
