@@ -7,10 +7,10 @@ autoencoder is trained on the omic profiles of the genes, with STRING as the pri
 learned gene embeddings gives a population level network, and a leave-one-out step in the style of LIONESS turns it into
 one network per sample. The average of the sample networks within a tissue is the tissue level network.
 
-This repository holds the code of the manuscript *Graph inferred deconvolution of sample-specific protein–protein
-association networks* (Emam, Monteiro, Gonçalves and Antunes): the model, the analysis of 1,007 cancer cell lines of the
-Cancer Dependency Map (five omic layers, 28 tissue types), the comparison with LIONESS, SSN and BONOBO, the mutation
-analysis, the TCGA-BRCA validation and the code of the figures.
+The input is one table per omic, a prior network and, if the samples fall into groups (tissue, subtype, condition), a
+table with the group of each sample. The output is a folder with the networks, which the [`gidx`](gidx/README.md)
+package opens. The code of the manuscript is in this repository too, see
+[Reproducing the manuscript](#reproducing-the-manuscript).
 
 ## Installation
 
@@ -19,32 +19,96 @@ git clone https://github.com/Mohamedema/GID.git
 cd GID
 conda env create -f environment.yml
 conda activate gid
+pip install -e gidx
 ```
 
-The environment file installs the package in editable mode. Without conda, `pip install -r requirements.txt` followed by
-`pip install -e .` does the same. On a GPU machine install the CUDA build of PyTorch first (pytorch.org) and use
-`--device cuda` when training.
+The environment file installs GID in editable mode, and `gidx` reads the results of a run (it needs no PyTorch). Without
+conda, `pip install -r requirements.txt` followed by `pip install -e .` and `pip install -e gidx` does the same. On a
+GPU machine install the CUDA build of PyTorch first (pytorch.org) and use `--device cuda` when training.
+
+The code is tested with Python 3.13, PyTorch 2.15, PyTorch Geometric 2.8, pandas 3.1, NumPy 2.5 and scikit-learn 1.9. The
+tests also pass with pandas 2.2, NumPy 2.1 and scikit-learn 1.5.
+
+## Quick start
+
+This simulates a study of 150 samples with three omics and trains GID on it. It takes under a minute on a laptop CPU.
+
+```
+gid simulate --n-omics 3 --out runs/simulated
+gid run --layer mrna=runs/simulated/mrna.csv --layer protein=runs/simulated/protein.csv \
+    --layer crispr=runs/simulated/crispr.csv --groups runs/simulated/samples.csv --group-column group \
+    --prior runs/simulated/prior.tsv --low-variance 0 --out runs/simulated/run --epochs 200
+```
+
+`gid run` checks the input, trains the model and writes the networks to `runs/simulated/run`. `--epochs 200` keeps it
+short (the default is the 1000 epochs of the paper) and `--low-variance 0` keeps every simulated feature (the default
+drops the 20% of the features with the lowest variance in each omic). `gid info runs/simulated/run` summarises the run
+and `gid --help` lists the commands. The result opens with `gidx`:
+
+```python
+import gidx
+
+m = gidx.gid_model("runs/simulated/run")
+m.get_edges(group="Group A", top=10)                    # strongest pairs of a group, with their prior score
+m.compare_groups("Group A", "Group B", fdr_max=0.05)    # pairs that differ between two groups
+```
+
+## Tutorial
+
+```
+pip install jupyterlab
+cd notebooks
+jupyter lab gid_simulated_tutorial.ipynb
+```
+
+[`notebooks/gid_simulated_tutorial.ipynb`](notebooks/gid_simulated_tutorial.ipynb) runs GID on simulated data from the
+input tables to the comparison of two groups. The number of samples, omics and genes is set in its settings cell
+(section 0). Set `OWN` in the same cell to your own tables and the same notebook runs on them.
+
+## Your own data
+
+```
+gid check --layer mrna=mrna.csv --layer protein=protein.csv --groups samples.csv --group-column tissue \
+    --string-links 9606.protein.links.v12.0.txt.gz --string-info 9606.protein.info.v12.0.txt.gz
+```
+
+`gid check` reads the tables and reports the samples and genes the model would use, without training. `gid run` takes
+the same arguments and `--out runs/my_run`, and `gidx.gid_model("runs/my_run")` opens the result. The notebook does the
+same through `OWN`.
+
+Each omic is a table with the samples in rows, the genes in columns and the sample ids in the first column (csv, tsv,
+txt or xlsx, gzipped or not; `--orientation samples_in_columns` reads the transposed layout). `--discrete cnv` marks an
+omic of calls such as copy number. A sample has to be in at least two omics. The `--groups` table has one row per sample
+with the same ids and a column with the group; `gid run` does not need it, and without it all samples form one group.
+The genes kept are those in every omic and in the prior network, after the 20% of the features with the lowest variance
+of each omic are dropped (`--low-variance`).
+
+The STRING files come from the Download page of string-db.org: choose Homo sapiens and take
+`9606.protein.links.v12.0.txt.gz` (scored links between proteins) and `9606.protein.info.v12.0.txt.gz` (the proteins
+with their names). The manuscript used version 12.0 (version-12-0.string-db.org). Another prior network goes in as an
+edge list with the columns `gene_a`, `gene_b` and `score` (`--prior`).
+
+The network of every sample is stored as the upper triangle of a genes by genes matrix, so the size grows with the
+square of the genes: 1000 samples and 2000 genes take about 8 GB. `gid run` stops if the disk is too small.
+
+## Reproducing the manuscript
+
+This repository holds the code of the manuscript *Graph inferred deconvolution of sample-specific protein–protein
+association networks* (Emam, Monteiro, Gonçalves and Antunes): the model, the analysis of 1,007 cancer cell lines of the
+Cancer Dependency Map (five omic layers, 28 tissue types), the comparison with LIONESS, SSN and BONOBO, the mutation
+analysis, the TCGA-BRCA validation and the code of the figures.
 
 The figures are drawn with R 4.3 or newer and the packages ggplot2, dplyr, tidyr, readr, stringr, ggrepel, cowplot,
 scales, circlize, ComplexHeatmap, ape and ggsci (ragg and ggrastr are used when they are installed). Cytoscape with the
 py4cytoscape package is needed only for the network figures.
 
-The code is tested with Python 3.13, PyTorch 2.15, PyTorch Geometric 2.8, pandas 3.1, NumPy 2.5 and scikit-learn 1.9. The
-tests also pass with pandas 2.2, NumPy 2.1 and scikit-learn 1.5.
-
-## Tutorial
-
-[`notebooks/gid_simulated_tutorial.ipynb`](notebooks/gid_simulated_tutorial.ipynb) runs GID on simulated data of a size you
-choose, from the input tables to the comparison of two groups. Set `OWN` in its first cell to your own tables and the same
-notebook runs on them. It uses the `gidx` package that reads the results and draws the figures (`pip install -e gidx`).
-
-## Data
+### Data
 
 The raw files come from Cell Model Passports, Project Score, STRING and the resources listed in
 [`data/README.md`](data/README.md), which also gives the file names that the scripts expect and the table that each step
-writes. Put the downloads in `data/raw/`.
+writes. Put the downloads in `data/raw/`. The scripts expect the two STRING files unpacked (`gunzip` the `.gz` files).
 
-## Running the analysis
+### Running the analysis
 
 Every step is a module with its own command line (`python -m gid.<module> --help`). The scripts in `scripts/` run the
 steps in order. `RAW` is the folder with the downloads (`data/raw` by default) and `DEVICE` is `cpu` or `cuda`.
@@ -137,13 +201,13 @@ neighbourhood (`Luk_lioness_1st_degree_first_degree_genes.txt`). Run them throug
 correction, annotated genes as the statistical domain; GO:BP, GO:CC, KEGG, TRANSFAC and Human Phenotype Ontology) and
 save the table of the web server as `results/gprofiler_first_degree.csv`.
 
-### TCGA-BRCA
+#### TCGA-BRCA
 
 `run_tcga.sh` expects `fpkm_data.csv`, `gistic_data.csv` and `sample_classes.csv` in `data/raw/tcga_brca/`. The model has
 two layers (mRNA and copy number), the PAM50 subtypes take the place of the tissues, and the graph is built without
 a threshold on the STRING score (`configs/tcga_brca.json`). The tumour networks take about 26 GB.
 
-### Another prior network
+#### Another prior network
 
 `gid.preprocess --prior` replaces STRING by an edge list with the columns `gene_a`, `gene_b` and `score` (tab
 separated, gene symbols). `run_hippie.sh` trains and analyses the model with HIPPIE this way and writes to
@@ -164,6 +228,8 @@ test runs the command line steps one after the other as in `scripts/run_depmap.s
 
 ```
 gid/        the package, one module per step
+gidx/       reads the run folders (pip install -e gidx)
+notebooks/  the tutorial on simulated data and on your own tables
 scripts/    shell scripts that run the steps in order
 configs/    hyperparameters of the DepMap and TCGA models
 R/          figure scripts in R
