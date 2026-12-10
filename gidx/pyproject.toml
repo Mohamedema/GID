@@ -1,0 +1,49 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gidx"
+version = "0.1.0"
+description = "Read and analyse the results of GID (graph inferred deconvolution) without PyTorch"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [
+    { name = "Mohamed Emam" },
+    { name = "Pedro T. Monteiro" },
+    { name = "Emanuel Gonçalves" },
+    { name = "Agostinho Antunes" },
+]
+keywords = ["multi-omics", "protein-protein association", "graph neural network", "sample-specific networks", "LIONESS"]
+classifiers = [
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Bio-Informatics",
+]
+dependencies = [
+    "numpy",
+    "pandas",
+    "scipy",
+    "matplotlib",
+]
+
+[project.optional-dependencies]
+umap = ["umap-learn"]
+dev = ["pytest", "mpmath"]
+
+[project.urls]
+Homepage = "https://github.com/Mohamedema/GID"
+Issues = "https://github.com/Mohamedema/GID/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "tests"]
+filterwarnings = [
+    "ignore::DeprecationWarning",
+    "ignore:n_jobs value:UserWarning:umap",
+]

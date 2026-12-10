@@ -644,7 +644,8 @@ def run_benchmark(data, gid_edges, out_dir, cfg=None, methods=METHODS, quick_gen
 
     sub = data
     if quick_genes:
-        sub = type(data)(data.values[:, :, :G], data.mask[:, :, :G], data.genes[:G], data.meta, data.adj[:G, :G], data.layers)
+        sub = type(data)(data.values[:, :, :G], data.mask[:, :, :G], data.genes[:G], data.meta, data.adj[:G, :G], data.layers,
+                         data.discrete)
 
     need_base = [m for m in methods if m != "GID"]
     blocks, observed, use = layer_blocks(sub, cfg)
