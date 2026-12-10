@@ -58,15 +58,18 @@ def test_run_writes_everything_the_other_modules_read(finished):
 
 
 def test_the_entry_point_gives_the_same_networks_as_the_step_modules(finished, tmp_path, monkeypatch):
-    """GID(...).run() is a wrapper: train and infer on its data folder with its config give the same files."""
+    """GID(...).run() is a wrapper: train and infer on its data folder with its config give the same networks."""
     model, out = finished
     steps = tmp_path / "steps"
     for module, args in ((train, ["--data", out / "data", "--out", steps, "--config", out / "config.json"]),
                          (infer, ["--data", out / "data", "--model", steps / "model.pt", "--out", steps])):
         monkeypatch.setattr(sys, "argv", [module.__name__, *map(str, args)])
         module.main()
+    # processors and thread counts round differently, which moves a network by about 0.1 percent of its largest value;
+    # another option moves it by 20 percent or more
     for name in ("population_network.npy", "sample_networks.npy", "tissue_networks.npy"):
-        assert np.array_equal(np.load(out / name), np.load(steps / name)), name
+        a, b = np.load(out / name), np.load(steps / name)
+        assert np.abs(a - b).max() < 0.05 * np.abs(a).max(), name
 
 
 def test_the_discrete_layer_is_scored_with_its_own_levels(tables, tmp_path):
