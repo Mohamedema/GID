@@ -31,7 +31,7 @@ tests also pass with pandas 2.2, NumPy 2.1 and scikit-learn 1.5.
 
 ## Quick start
 
-This simulates a study of 150 samples with three omics and trains GID on it. It takes under a minute on a laptop CPU.
+This simulates a study of 150 samples with three omics and trains GID on it. 
 
 ```
 gid simulate --n-omics 3 --out runs/simulated
