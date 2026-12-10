@@ -27,14 +27,24 @@ m.get_edge_scores([("TP53", "MDM2")], with_group=True)    # that pair in every s
 m.compare_groups("Lung", "Breast", fdr_max=0.05)
 m.group_similarity()
 
+gidx.plot.set_style()                                     # figures in the style of Nature, also for plots of your own
 gidx.plot.embeddings(m, method="umap")
 gidx.plot.group_similarity(m)
+gidx.plot.edge_heatmap(m, m.compare_groups("Lung", "Breast").head(30))
 gidx.export.to_cytoscape(m, "out/lung", group="Lung", top=300)
 ```
 
 `compare_groups` is a Welch test of every edge of the graph, sample network against sample network. The sample networks are not
 independent, so the p values rank the pairs and are not calibrated. The test has no covariates: when the two sets cut through
 the groups (mutated against wild type lines, for example), use `gid.mutations`, which adjusts for the group.
+
+The plots are made for a printed page. The font is Arial, or the first of Helvetica, Liberation Sans, Nimbus Sans, FreeSans and
+DejaVu Sans that is installed, the text is 5 to 7 pt, the lines are thin and the figures are 89 mm (one column) or 183 mm (two
+columns) wide. A function draws its own figure in that style unless it is given an `ax`; `gidx.plot.set_style()` applies the style
+to the figures that you make, and `gidx.plot.mm(183)` gives a width in inches for `figsize`. Heatmaps use `Spectral_r`, and groups
+the colours of `gidx.plot.PALETTE`, whose first eight stay apart for readers with red-green or blue-yellow colour blindness.
+`gidx.plot.panel_labels(axes)` writes the letters a, b, c above the panels. `plt.savefig("figure.pdf")` keeps the text editable and
+a png is saved at 600 dpi.
 
 `help(gidx.GIDModel)` lists the methods, and `notebooks/gid_simulated_tutorial.ipynb` in the GID repository uses most of them.
 
