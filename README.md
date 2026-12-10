@@ -162,30 +162,6 @@ python -m gid.cytoscape_draw --nodes <complex>_nodes.csv --edges <complex>_edges
     --targets data/raw/open_targets_leukaemia.tsv
 ```
 
-## Figures
-
-`scripts/make_figures.sh` runs every script below from the root of the repository and writes pdf and png files to
-`figures/`.
-
-| Figure | Script |
-|---|---|
-| Figure 2 | `R/fig2_assemble.R` (panels: `fig2_a_roc_corum.R`, `fig2_b_clustering_space.R`, `fig2_c_tissue_dendrogram.R`, `fig2_d_jaccard.R`) |
-| Figure 3 | `python/fig3_benchmark.py` |
-| Figure 4a, 4b | `R/fig4_a_atlas.R`, `R/fig4_b_tissue_complex_heatmap.R` |
-| Figure 5 | `R/fig5_assemble.R` (panels `fig5_a_*.R` to `fig5_h_*.R`) |
-| Figure 6b, 6c | `R/fig6_b_intact_curve.R`, `R/fig6_c_enrichment.R` |
-| Appendix Figure S1 | `R/supp1_roc_string.R` |
-| Appendix Figure S2 | `R/supp2_a_chord.R`, `R/supp2_b_organ_correlation.R` |
-| Appendix Figure S3 | `python/supp3_synlethdb_curve.py` |
-| Appendix Figure S4 | `python/supp4_hippie_comparison.py` |
-| Appendix Figure S5 | `python/supp5_mutation_screen.py` |
-| Appendix Figure S6 | `R/supp6_rb1_heatmap.R` |
-| Appendix Figure S7 | `R/supp7_a_mutated_lines.R`, `R/supp7_b_volcano.R`, `R/supp7_c_cell_line_scores.R` |
-| Appendix Figure S8 | `R/supp8_a_brca_subtypes.R`, `R/supp8_b_brca_heatmap.R` |
-| Appendix Figure S9 | `R/supp9_a_umap_tissue.R`, `python/supp9_b_umap_brca.py` |
-
-Figure 1 and the network drawings of Figures 4c and 6a are made outside of these scripts.
-
 ## Tests
 
 ```
